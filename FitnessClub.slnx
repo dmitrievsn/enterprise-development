@@ -5,6 +5,7 @@
   <Project Path="FitnessClub.Application/FitnessClub.Application.csproj" />
   <Project Path="FitnessClub.Domain.Shared/FitnessClub.Domain.Shared.csproj" />
   <Project Path="FitnessClub.Domain/FitnessClub.Domain.csproj" />
+  <Project Path="FitnessClub.Generator.Nats/FitnessClub.Generator.Nats.csproj" />
   <Project Path="FitnessClub.Infrastructure.Ef/FitnessClub.Infrastructure.Ef.csproj" />
   <Project Path="FitnessClub.Infrastructure/FitnessClub.Infrastructure.csproj" />
   <Project Path="FitnessClub.ServiceDefaults/FitnessClub.ServiceDefaults.csproj" />
