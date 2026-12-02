@@ -96,6 +96,8 @@ public class AnalyticsController(
     public async Task<ActionResult<IList<PersonalTrainingSessionDto>>> GetSessionsForCurrentMonthInSelectedHall(
         [FromQuery] string hallName)
     {
+        if (string.IsNullOrWhiteSpace(hallName))
+            return BadRequest("Название зала не может быть пустым");
         try
         {
             logger.LogInformation("Получение информации о занятиях за текущий месяц, проходящих в зале {HallName}",hallName);
