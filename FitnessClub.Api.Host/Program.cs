@@ -10,12 +10,14 @@ using FitnessClub.Infrastructure.Ef.Repositories;
 using FitnessClub.Infrastructure.Ef;
 using Scalar.AspNetCore;
 using Microsoft.EntityFrameworkCore;
+using FitnessClub.Api.Host.Messaging;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.AddServiceDefaults();
 
 builder.AddSqlServerDbContext<FitnessClubDbContext>(connectionName: "fitnessclub");
+builder.AddNatsClient("nats");
 // Add services to the container.
 builder.Services.AddScoped<IClientService, ClientService>();
 
@@ -36,6 +38,7 @@ builder.Services.AddScoped<IClientRepository, ClientEfRepository>();
 builder.Services.AddScoped<ITrainerRepository, TrainerEfRepository>();
 builder.Services.AddScoped<IRepository<Specialization, int>, SpecializationEfRepository>();
 builder.Services.AddScoped<IPersonalTrainingSessionRepository, PersonalTrainingSessionEfRepository>();
+builder.Services.AddHostedService<NatsConsumer>();
 
 builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
