@@ -25,6 +25,7 @@ public class NatsConsumer(INatsClient nats, IServiceScopeFactory scopeFactory, I
         {
             try
             {
+                await jetStream.CreateOrUpdateStreamAsync(new StreamConfig("FITNESSCLUB", ["fitnessclub.sessions"]), stoppingToken);
                 var consumer = await jetStream.CreateOrUpdateConsumerAsync(
                     "FITNESSCLUB",
                     new ConsumerConfig
