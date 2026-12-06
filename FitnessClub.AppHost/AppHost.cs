@@ -22,7 +22,7 @@ builder.AddProject<Projects.FitnessClub_Api_Host>("fitnessclub-api-host")
     .WithReference(nats)
     .WaitFor(database)
     .WaitFor(nats)
-    .WithHttpHealthCheck("/health");
+    .WithHttpHealthCheck("/health", endpointName: "http");
 
 if (builder.Configuration.GetValue("StartGenerator", true))
 {
