@@ -1,6 +1,7 @@
 using FitnessClub.Generator.Nats;
 
 var builder = Host.CreateApplicationBuilder(args);
+builder.AddServiceDefaults();
 
 builder.AddNatsClient("nats");
 

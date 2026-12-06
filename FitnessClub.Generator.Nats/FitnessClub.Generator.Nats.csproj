@@ -15,5 +15,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\FitnessClub.Application.Contracts\FitnessClub.Application.Contracts.csproj" />
+    <ProjectReference Include="..\FitnessClub.ServiceDefaults\FitnessClub.ServiceDefaults.csproj" />
   </ItemGroup>
 </Project>
