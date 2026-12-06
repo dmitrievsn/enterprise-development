@@ -22,6 +22,7 @@ builder.AddProject<Projects.FitnessClub_Api_Host>("fitnessclub-api-host")
     .WithReference(nats)
     .WaitFor(database)
     .WaitFor(nats)
+    .WithEnvironment("DisableHttpsRedirection",builder.Configuration.GetValue("DisableHttpsRedirection", false).ToString())
     .WithHttpHealthCheck("/health", endpointName: "http");
 
 if (builder.Configuration.GetValue("StartGenerator", true))

@@ -19,7 +19,7 @@ public class FitnessClubFixture : IAsyncLifetime
     {
         using var timeout = new CancellationTokenSource(TimeSpan.FromMinutes(3));
         var builder = await DistributedApplicationTestingBuilder.CreateAsync<Projects.FitnessClub_AppHost>(
-                ["UseVolumes=false", "StartGenerator=false"],
+                ["UseVolumes=false", "StartGenerator=false", "DisableHttpsRedirection=true"],
                 timeout.Token);
         builder.Configuration["Parameters:sql-password"] = $"Test!{Guid.NewGuid():N}1Aa";
         _app = await builder.BuildAsync(timeout.Token);
