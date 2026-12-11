@@ -10,34 +10,30 @@ namespace FitnessClub.Infrastructure.Ef.Repositories;
 public class SpecializationEfRepository(FitnessClubDbContext context): IRepository<Specialization, int>
 {
     /// <inheritdoc/>
-    public async Task<Specialization?> Get(int id)
+    public async Task<Specialization?> GetAsync(int id)
     {
         return await context.Specializations.FindAsync(id);
     }
     /// <inheritdoc/>
-    public async Task<IReadOnlyList<Specialization>> GetAll()
+    public async Task<IReadOnlyList<Specialization>> GetAllAsync()
     {
         return await context.Specializations.ToListAsync();
     }
     /// <inheritdoc/>
-    public async Task Add(Specialization entity)
+    public async Task AddAsync(Specialization entity)
     {
         context.Specializations.Add(entity);
         await context.SaveChangesAsync();
     }
     /// <inheritdoc/>
-    public async Task Update(Specialization entity)
+    public async Task UpdateAsync(Specialization entity)
     {
-        context.Specializations.Update(entity);
         await context.SaveChangesAsync();
     }
     /// <inheritdoc/>
-    public async Task<bool> Delete(int id)
+    public async Task DeleteAsync(Specialization entity)
     {
-        var specialization = await context.Specializations.FindAsync(id);
-        if (specialization is null) return false;
-        context.Specializations.Remove(specialization);
+        context.Specializations.Remove(entity);
         await context.SaveChangesAsync();
-        return true;
     }
 }

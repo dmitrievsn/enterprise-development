@@ -1,3 +1,4 @@
+using FitnessClub.Application.Contracts;
 using FitnessClub.Application.Contracts.Trainers;
 using FitnessClub.Application.Contracts.Specializations;
 using FitnessClub.Domain.Repositories;
@@ -14,7 +15,7 @@ public class SpecializationService(IRepository<Specialization, int> specializati
     ILogger<SpecializationService> logger): ISpecializationService
 {
     /// <inheritdoc/>
-    public async Task<SpecializationDto> Create(SpecializationCreateUpdateDto dto)
+    public async Task<SpecializationDto> CreateAsync(SpecializationCreateUpdateDto dto)
     {
         logger.LogInformation("Создание специализации: {Name}",dto.Name);
         var specialization = new Specialization
@@ -22,16 +23,16 @@ public class SpecializationService(IRepository<Specialization, int> specializati
             Id = 0,
             Name = dto.Name
         };
-        await specializationRepository.Add(specialization);
+        await specializationRepository.AddAsync(specialization);
         var result = new SpecializationDto(specialization.Id,specialization.Name);
         logger.LogInformation("Id созданной cпециализации: {Id}",specialization.Id);
         return result;
     }
     /// <inheritdoc/>
-    public async Task<SpecializationDto?> Get(int id)
+    public async Task<SpecializationDto?> GetAsync(int id)
     {
         logger.LogInformation("Получение специализации c Id: {Id}",id);
-        var specialization = await specializationRepository.Get(id);
+        var specialization = await specializationRepository.GetAsync(id);
         if (specialization is null)
         {
             logger.LogWarning("Cпециализация c Id: {Id} не найдена",id);
@@ -42,66 +43,62 @@ public class SpecializationService(IRepository<Specialization, int> specializati
         return result;
     }
     /// <inheritdoc/>
-    public async Task<IList<SpecializationDto>> GetAll()
+    public async Task<IList<SpecializationDto>> GetAllAsync()
     {
         logger.LogInformation("Получение списка специализаций");
-        var specializations = await specializationRepository.GetAll();
+        var specializations = await specializationRepository.GetAllAsync();
         var result = specializations.Select(x=>new SpecializationDto(x.Id,x.Name))
             .ToList();
         logger.LogInformation("Получено специализаций: {Count}",result.Count);
         return result;
     }
     /// <inheritdoc/>
-    public async Task<SpecializationDto> Update(SpecializationCreateUpdateDto dto, int id)
+    public async Task<SpecializationDto> UpdateAsync(SpecializationCreateUpdateDto dto, int id)
     {
         logger.LogInformation("Обновление специализации с Id: {Id}",id);
-        var specialization = await specializationRepository.Get(id);
+        var specialization = await specializationRepository.GetAsync(id);
         if (specialization is null)
         {
             logger.LogWarning("Cпециализация c Id: {Id} не найдена",id);
             throw new KeyNotFoundException($"Специализация с Id: {id} не найдена");
         }
         specialization.Name = dto.Name;
-        await specializationRepository.Update(specialization);
+        await specializationRepository.UpdateAsync(specialization);
         var result= new SpecializationDto(specialization.Id,specialization.Name);
         logger.LogInformation("Специализация с Id: {Id} обновлена",id);
         return result;
     }
     /// <inheritdoc/>
-    public async Task<bool> Delete(int id)
+    public async Task<DeleteResult> DeleteAsync(int id)
     {
-        logger.LogInformation("Удаление специализации с Id: {Id}",id);
-        var specialization = await specializationRepository.Get(id);
+        logger.LogInformation("Удаление специализации с Id: {Id}", id);
+        var specialization = await specializationRepository.GetAsync(id);
         if (specialization is null)
         {
-            logger.LogWarning("Cпециализация c Id: {Id} не найдена",id);
-            return false;
+            logger.LogWarning("Специализация с Id: {Id} не найдена", id);
+            return DeleteResult.NotFound;
         }
-        var hasTrainers = await trainerRepository.HasTrainersForSpecialization(id);
+        var hasTrainers = await trainerRepository.HasTrainersForSpecializationAsync(id);
         if (hasTrainers)
         {
-            logger.LogWarning("Специализация с Id: {Id} не может быть удалена, она используется у тренеров",id);
-            return false;
+            logger.LogWarning("Специализация с Id: {Id} не может быть удалена, она используется у тренеров", id);
+            return DeleteResult.Conflict;
         }
-        var result = await specializationRepository.Delete(id);
-        if (result)
-        {
-            logger.LogInformation("Специализация с Id: {Id} удалена",id);
-        }
-        return result;
+        await specializationRepository.DeleteAsync(specialization);
+        logger.LogInformation("Специализация с Id: {Id} удалена", id);
+        return DeleteResult.Success;
     }
-
     /// <inheritdoc/>
-    public async Task<IList<TrainerDto>> GetTrainers(int id)
+    public async Task<IList<TrainerDto>> GetTrainersAsync(int id)
     {
         logger.LogInformation("Получение тренеров по специализации с Id: {Id}",id);
-        var specialization = await specializationRepository.Get(id);
+        var specialization = await specializationRepository.GetAsync(id);
         if (specialization is null)
         {
             logger.LogWarning("Специализация c Id: {Id} не найдена",id);
             throw new KeyNotFoundException($"Специализация с Id: {id} не найдена");
         }
-        var result = (await trainerRepository.GetBySpecialization(id))
+        var result = (await trainerRepository.GetBySpecializationAsync(id))
             .Select(p =>new TrainerDto
             (
                 p.Id,

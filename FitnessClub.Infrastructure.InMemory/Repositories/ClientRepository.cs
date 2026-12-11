@@ -2,7 +2,7 @@ using FitnessClub.Domain.Data;
 using FitnessClub.Domain.Entities;
 using FitnessClub.Domain.Repositories;
 
-namespace FitnessClub.Infrastructure.Repositories;
+namespace FitnessClub.Infrastructure.InMemory.Repositories;
 
 /// <summary>
 /// In-memory репозиторий клиентов
@@ -10,17 +10,17 @@ namespace FitnessClub.Infrastructure.Repositories;
 public class ClientRepository: IClientRepository
 {
     /// <inheritdoc/>
-    public Task<Client?> Get(int id)
+    public Task<Client?> GetAsync(int id)
     {
         return Task.FromResult(FitnessClubData.Clients.FirstOrDefault(client => client.Id == id));
     }
     /// <inheritdoc/>
-    public Task<IReadOnlyList<Client>> GetAll()
+    public Task<IReadOnlyList<Client>> GetAllAsync()
     {
         return Task.FromResult<IReadOnlyList<Client>>(FitnessClubData.Clients);
     }
     /// <inheritdoc/>
-    public Task Add(Client entity)
+    public Task AddAsync(Client entity)
     {
         var clients = FitnessClubData.Clients;
         entity.Id = clients.Count == 0?1:clients.Max(x => x.Id) + 1;
@@ -28,7 +28,7 @@ public class ClientRepository: IClientRepository
         return Task.CompletedTask;
     }
     /// <inheritdoc/>
-    public Task Update(Client entity)
+    public Task UpdateAsync(Client entity)
     {
         var clients = FitnessClubData.Clients;
         var index = clients.FindIndex(client => client.Id == entity.Id);
@@ -40,19 +40,15 @@ public class ClientRepository: IClientRepository
         return Task.CompletedTask;
     }
     /// <inheritdoc/>
-    public async Task<bool> Delete(int id)
+    public Task DeleteAsync(Client entity)
     {
-        var client = await Get(id);
-        if (client is null)
-        {
-            return false;
-        }
-        return FitnessClubData.Clients.Remove(client);
+        FitnessClubData.Clients.Remove(entity);
+        return Task.CompletedTask;
     }
     /// <inheritdoc/>
-    public async Task<IReadOnlyList<Client>> GetExpiredSubscriptions(DateOnly today)
+    public async Task<IReadOnlyList<Client>> GetExpiredSubscriptionsAsync(DateOnly today)
     {
-        return (await GetAll())
+        return (await GetAllAsync())
             .Where(client => client.EndSub < today)
             .OrderBy(client => client.LastName)
             .ThenBy(client => client.FirstName)

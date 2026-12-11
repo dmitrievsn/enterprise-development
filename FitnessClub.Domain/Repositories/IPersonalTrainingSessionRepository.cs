@@ -10,33 +10,33 @@ public interface IPersonalTrainingSessionRepository : IRepository<PersonalTraini
     /// <summary>
     /// Проверяет наличие тренировок у клиента
     /// </summary>
-    Task<bool> HasSessionsForClient(int clientId);
+    public Task<bool> HasSessionsForClientAsync(int clientId);
     /// <summary>
     /// Проверяет наличие тренировок у тренера
     /// </summary>
-    Task<bool> HasSessionsForTrainer(int trainerId);
+    public Task<bool> HasSessionsForTrainerAsync(int trainerId);
     /// <summary>
     /// Получает тренировки клиента
     /// </summary>
-    Task<IReadOnlyList<PersonalTrainingSession>> GetByClient(int clientId);
+    public Task<IReadOnlyList<PersonalTrainingSession>> GetByClientAsync(int clientId);
     /// <summary>
     /// Получает тренировки тренера
     /// </summary>
-    Task<IReadOnlyList<PersonalTrainingSession>> GetByTrainer(int trainerId);
+    public Task<IReadOnlyList<PersonalTrainingSession>> GetByTrainerAsync(int trainerId);
     /// <summary>
     /// Проверяет наличие тренировок в указанном зале
     /// </summary>
-    Task<bool> HallExists(string hallName);
+    public Task<bool> HallExistsAsync(string hallName);
     /// <summary>
     /// Проверяет занятость зала в указанное время
     /// </summary>
-    Task<bool> HasSessionInHall(string hallName, DateTime checkTime);
+    public Task<bool> HasSessionInHallAsync(string hallName, DateTime checkTime);
     /// <summary>
     /// Получает тренировки зала за указанный период
     /// </summary>
-    Task<IReadOnlyList<PersonalTrainingSession>> GetByHallAndPeriod(string hallName, DateTime start, DateTime end);
+    public Task<IReadOnlyList<PersonalTrainingSession>> GetByHallAndPeriodAsync(string hallName, DateTime start, DateTime end);
     /// <summary>
     /// Получает идентификаторы пяти наиболее популярных тренеров
     /// </summary>
-    Task<IReadOnlyList<int>> GetTopFiveTrainerIds();
+    public Task<IReadOnlyList<int>> GetTopFiveTrainerIdsAsync();
 }

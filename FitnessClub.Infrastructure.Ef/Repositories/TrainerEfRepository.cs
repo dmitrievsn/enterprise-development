@@ -10,59 +10,50 @@ namespace FitnessClub.Infrastructure.Ef.Repositories;
 public class TrainerEfRepository(FitnessClubDbContext context): ITrainerRepository
 {
     /// <inheritdoc/>
-    public async Task<Trainer?> Get(int id)
+    public async Task<Trainer?> GetAsync(int id)
     {
-        return await context.Trainers.FirstOrDefaultAsync(t => t.Id == id);
+        return await context.Trainers.Include(t => t.Specialization).FirstOrDefaultAsync(t => t.Id == id);
     }
     /// <inheritdoc/>
-    public async Task<IReadOnlyList<Trainer>> GetAll()
+    public async Task<IReadOnlyList<Trainer>> GetAllAsync()
     {
-        return await context.Trainers.ToListAsync();
+        return await context.Trainers.Include(t => t.Specialization).ToListAsync();
     }
     /// <inheritdoc/>
-    public async Task Add(Trainer entity)
+    public async Task AddAsync(Trainer entity)
     {
-        var specialization = await context.Specializations.FindAsync(entity.Specialization.Id)?? throw new ArgumentException("Специализация не найдена");
-        entity.Specialization = specialization;
         context.Trainers.Add(entity);
         await context.SaveChangesAsync();
     }
     /// <inheritdoc/>
-    public async Task Update(Trainer entity)
+    public async Task UpdateAsync(Trainer entity)
     {
-        var trainer = await context.Trainers.FirstOrDefaultAsync(t => t.Id == entity.Id)?? throw new ArgumentException("Тренер не найден");
-        var specialization = await context.Specializations.FindAsync(entity.Specialization.Id)?? throw new ArgumentException("Специализация не найдена");
-        context.Entry(trainer).CurrentValues.SetValues(entity);
-        trainer.Specialization = specialization;
         await context.SaveChangesAsync();
     }
     /// <inheritdoc/>
-    public async Task<bool> Delete(int id)
+    public async Task DeleteAsync(Trainer entity)
     {
-        var trainer = await context.Trainers.FindAsync(id);
-        if (trainer is null) return false;
-        context.Trainers.Remove(trainer);
+        context.Trainers.Remove(entity);
         await context.SaveChangesAsync();
-        return true;
     }
     /// <inheritdoc/>
-    public Task<bool> HasTrainersForSpecialization(int specializationId)
+    public Task<bool> HasTrainersForSpecializationAsync(int specializationId)
     {
         return context.Trainers.AnyAsync(t => t.Specialization.Id == specializationId);
     }
     /// <inheritdoc/>
-    public async Task<IReadOnlyList<Trainer>> GetBySpecialization(int specializationId)
+    public async Task<IReadOnlyList<Trainer>> GetBySpecializationAsync(int specializationId)
     {
-        return await context.Trainers.AsNoTracking().Where(t => t.Specialization.Id == specializationId).ToListAsync();
+        return await context.Trainers.AsNoTracking().Include(t => t.Specialization).Where(t => t.Specialization.Id == specializationId).ToListAsync();
     }
     /// <inheritdoc/>
-    public async Task<IReadOnlyList<Trainer>> GetWithMinExperience(int minYears)
+    public async Task<IReadOnlyList<Trainer>> GetWithMinExperienceAsync(int minYears)
     {
-        return await context.Trainers.AsNoTracking().Where(t => t.WorkYears >= minYears).ToListAsync();
+        return await context.Trainers.AsNoTracking().Include(t => t.Specialization).Where(t => t.WorkYears >= minYears).ToListAsync();
     }
     /// <inheritdoc/>
-    public async Task<IReadOnlyList<Trainer>> GetByIds(IReadOnlyCollection<int> ids)
+    public async Task<IReadOnlyList<Trainer>> GetByIdsAsync(IReadOnlyCollection<int> ids)
     {
-        return await context.Trainers.AsNoTracking().Where(t => ids.Contains(t.Id)).ToListAsync();
+        return await context.Trainers.AsNoTracking().Include(t => t.Specialization).Where(t => ids.Contains(t.Id)).ToListAsync();
     }
 }

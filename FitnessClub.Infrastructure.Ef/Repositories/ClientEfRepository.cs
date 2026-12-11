@@ -10,38 +10,34 @@ namespace FitnessClub.Infrastructure.Ef.Repositories;
 public class ClientEfRepository(FitnessClubDbContext context): IClientRepository
 {
     /// <inheritdoc/>
-    public async Task<Client?> Get(int id)
+    public async Task<Client?> GetAsync(int id)
     {
         return await context.Clients.FindAsync(id);
     }
     /// <inheritdoc/>
-    public async Task<IReadOnlyList<Client>> GetAll()
+    public async Task<IReadOnlyList<Client>> GetAllAsync()
     {
         return await context.Clients.ToListAsync();
     }
     /// <inheritdoc/>
-    public async Task Add(Client entity)
+    public async Task AddAsync(Client entity)
     {
         context.Clients.Add(entity);
         await context.SaveChangesAsync();
     }
     /// <inheritdoc/>
-    public async Task Update(Client entity)
+    public async Task UpdateAsync(Client entity)
     {
-        context.Clients.Update(entity);
         await context.SaveChangesAsync();
     }
     /// <inheritdoc/>
-    public async Task<bool> Delete(int id)
+    public async Task DeleteAsync(Client entity)
     {
-        var client = await context.Clients.FindAsync(id);
-        if (client is null) return false;
-        context.Clients.Remove(client);
+        context.Clients.Remove(entity);
         await context.SaveChangesAsync();
-        return true;
     }
     /// <inheritdoc/>
-    public async Task<IReadOnlyList<Client>> GetExpiredSubscriptions(DateOnly today)
+    public async Task<IReadOnlyList<Client>> GetExpiredSubscriptionsAsync(DateOnly today)
     {
         return await context.Clients
             .AsNoTracking()

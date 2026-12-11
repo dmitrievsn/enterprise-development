@@ -2,7 +2,7 @@ using FitnessClub.Domain.Data;
 using FitnessClub.Domain.Entities;
 using FitnessClub.Domain.Repositories;
 
-namespace FitnessClub.Infrastructure.Repositories;
+namespace FitnessClub.Infrastructure.InMemory.Repositories;
 
 /// <summary>
 /// In-memory репозиторий персональных тренировок
@@ -10,17 +10,17 @@ namespace FitnessClub.Infrastructure.Repositories;
 public class PersonalTrainingSessionRepository: IPersonalTrainingSessionRepository
 {
     /// <inheritdoc/>
-    public Task<PersonalTrainingSession?> Get(int id)
+    public Task<PersonalTrainingSession?> GetAsync(int id)
     {
         return Task.FromResult(FitnessClubData.PersonalTrainingSessions.FirstOrDefault(session => session.Id == id));
     }
     /// <inheritdoc/>
-    public Task<IReadOnlyList<PersonalTrainingSession>> GetAll()
+    public Task<IReadOnlyList<PersonalTrainingSession>> GetAllAsync()
     {
         return Task.FromResult<IReadOnlyList<PersonalTrainingSession>>(FitnessClubData.PersonalTrainingSessions);
     }
     /// <inheritdoc/>
-    public Task Add(PersonalTrainingSession entity)
+    public Task AddAsync(PersonalTrainingSession entity)
     {
         var sessions = FitnessClubData.PersonalTrainingSessions;
         entity.Id = sessions.Count == 0 ? 1 : sessions.Max(x => x.Id) + 1;
@@ -28,7 +28,7 @@ public class PersonalTrainingSessionRepository: IPersonalTrainingSessionReposito
         return Task.CompletedTask;
     }
     /// <inheritdoc/>
-    public Task Update(PersonalTrainingSession entity)
+    public Task UpdateAsync(PersonalTrainingSession entity)
     {
         var sessions = FitnessClubData.PersonalTrainingSessions;
         var index = sessions.FindIndex(session => session.Id == entity.Id);
@@ -40,59 +40,55 @@ public class PersonalTrainingSessionRepository: IPersonalTrainingSessionReposito
         return Task.CompletedTask;
     }
     /// <inheritdoc/>
-    public async Task<bool> Delete(int id)
+    public Task DeleteAsync(PersonalTrainingSession entity)
     {
-        var session = await Get(id);
-        if (session is null)
-        {
-            return false;
-        }
-        return FitnessClubData.PersonalTrainingSessions.Remove(session);
+        FitnessClubData.PersonalTrainingSessions.Remove(entity);
+        return Task.CompletedTask;
     }
     /// <inheritdoc/>
-    public async Task<bool> HasSessionsForClient(int clientId)
+    public async Task<bool> HasSessionsForClientAsync(int clientId)
     {
-        return (await GetAll()).Any(s => s.Client.Id == clientId);
+        return (await GetAllAsync()).Any(s => s.Client.Id == clientId);
     }
     /// <inheritdoc/>
-    public async Task<bool> HasSessionsForTrainer(int trainerId)
+    public async Task<bool> HasSessionsForTrainerAsync(int trainerId)
     {
-        return (await GetAll()).Any(s => s.Trainer.Id == trainerId);
+        return (await GetAllAsync()).Any(s => s.Trainer.Id == trainerId);
     }
     /// <inheritdoc/>
-    public async Task<IReadOnlyList<PersonalTrainingSession>> GetByClient(int clientId)
+    public async Task<IReadOnlyList<PersonalTrainingSession>> GetByClientAsync(int clientId)
     {
-        return (await GetAll()).Where(s => s.Client.Id == clientId).ToList();
+        return (await GetAllAsync()).Where(s => s.Client.Id == clientId).ToList();
     }
     /// <inheritdoc/>
-    public async Task<IReadOnlyList<PersonalTrainingSession>> GetByTrainer(int trainerId)
+    public async Task<IReadOnlyList<PersonalTrainingSession>> GetByTrainerAsync(int trainerId)
     {
-        return (await GetAll()).Where(s => s.Trainer.Id == trainerId).ToList();
+        return (await GetAllAsync()).Where(s => s.Trainer.Id == trainerId).ToList();
     }
     /// <inheritdoc/>
-    public async Task<bool> HallExists(string hallName)
+    public async Task<bool> HallExistsAsync(string hallName)
     {
-        return (await GetAll()).Any(s => s.HallName == hallName);
+        return (await GetAllAsync()).Any(s => s.HallName == hallName);
     }
     /// <inheritdoc/>
-    public async Task<bool> HasSessionInHall(string hallName, DateTime checkTime)
+    public async Task<bool> HasSessionInHallAsync(string hallName, DateTime checkTime)
     {
-        return (await GetAll()).Any(s =>s.HallName == hallName && s.TrainDay == checkTime);
+        return (await GetAllAsync()).Any(s =>s.HallName == hallName && s.TrainDay == checkTime);
     }
     /// <inheritdoc/>
-    public async Task<IReadOnlyList<PersonalTrainingSession>> GetByHallAndPeriod(
+    public async Task<IReadOnlyList<PersonalTrainingSession>> GetByHallAndPeriodAsync(
         string hallName, DateTime start, DateTime end)
     {
-        return (await GetAll())
+        return (await GetAllAsync())
             .Where(s => s.HallName == hallName &&
                         s.TrainDay >= start &&
                         s.TrainDay < end)
             .ToList();
     }
     /// <inheritdoc/>
-    public async Task<IReadOnlyList<int>> GetTopFiveTrainerIds()
+    public async Task<IReadOnlyList<int>> GetTopFiveTrainerIdsAsync()
     {
-        return (await GetAll())
+        return (await GetAllAsync())
             .GroupBy(s => s.Trainer.Id)
             .OrderByDescending(g => g.Count())
             .ThenBy(g => g.Key)

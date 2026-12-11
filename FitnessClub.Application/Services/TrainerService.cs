@@ -1,3 +1,4 @@
+using FitnessClub.Application.Contracts;
 using FitnessClub.Application.Contracts.PersonalTrainingSessions;
 using FitnessClub.Application.Contracts.Trainers;
 using FitnessClub.Domain.Repositories;
@@ -16,10 +17,10 @@ public class TrainerService(
     ILogger<TrainerService> logger): ITrainerService
 {
     /// <inheritdoc/>
-    public async Task<TrainerDto> Create(TrainerCreateUpdateDto dto)
+    public async Task<TrainerDto> CreateAsync(TrainerCreateUpdateDto dto)
     {
         logger.LogInformation("Создание тренера");
-        var specialization = await specializationRepository.Get(dto.SpecializationId);
+        var specialization = await specializationRepository.GetAsync(dto.SpecializationId);
         if (specialization is null)
         {
             logger.LogWarning("Специализация c Id: {Id} не найдена",dto.SpecializationId);
@@ -37,7 +38,7 @@ public class TrainerService(
             Specialization = specialization,
             WorkYears = dto.WorkYears
         };
-        await trainerRepository.Add(trainer);
+        await trainerRepository.AddAsync(trainer);
         var result = new TrainerDto(
             trainer.Id,
             trainer.PassportNumber,
@@ -53,10 +54,10 @@ public class TrainerService(
         return result;
     }
     /// <inheritdoc/>
-    public async Task<TrainerDto?> Get(int id)
+    public async Task<TrainerDto?> GetAsync(int id)
     {
         logger.LogInformation("Получение тренера c Id: {Id}",id);
-        var trainer = await trainerRepository.Get(id);
+        var trainer = await trainerRepository.GetAsync(id);
         if (trainer is null)
         {
             logger.LogWarning("Тренер c Id: {Id} не найден",id);
@@ -77,10 +78,10 @@ public class TrainerService(
         return result;
     }
     /// <inheritdoc/>
-    public async Task<IList<TrainerDto>> GetAll()
+    public async Task<IList<TrainerDto>> GetAllAsync()
     {
         logger.LogInformation("Получение списка тренеров");
-        var trainers = await trainerRepository.GetAll();
+        var trainers = await trainerRepository.GetAllAsync();
         var result = trainers.Select(trainer=>new TrainerDto
             (
                 trainer.Id,
@@ -97,16 +98,16 @@ public class TrainerService(
         return result;
     }
     /// <inheritdoc/>
-    public async Task<TrainerDto> Update(TrainerCreateUpdateDto dto, int id)
+    public async Task<TrainerDto> UpdateAsync(TrainerCreateUpdateDto dto, int id)
     {
         logger.LogInformation("Обновление тренера с Id: {Id}",id);
-        var trainer = await trainerRepository.Get(id);
+        var trainer = await trainerRepository.GetAsync(id);
         if (trainer is null)
         {
             logger.LogWarning("Тренер c Id: {Id} не найден",id);
             throw new KeyNotFoundException($"Тренер с Id: {id} не найден");
         }
-        var specialization = await specializationRepository.Get(dto.SpecializationId);
+        var specialization = await specializationRepository.GetAsync(dto.SpecializationId);
         if (specialization is null)
         {
             logger.LogWarning("Специализация c Id: {Id} не найдена",dto.SpecializationId);
@@ -120,7 +121,7 @@ public class TrainerService(
         trainer.DateOfBirth = dto.DateOfBirth;
         trainer.Specialization = specialization;
         trainer.WorkYears = dto.WorkYears;
-        await trainerRepository.Update(trainer);
+        await trainerRepository.UpdateAsync(trainer);
         var result= new TrainerDto
         (
             trainer.Id,
@@ -136,41 +137,36 @@ public class TrainerService(
         return result;
     }
     /// <inheritdoc/>
-    public async Task<bool> Delete(int id)
+    public async Task<DeleteResult> DeleteAsync(int id)
     {
-        logger.LogInformation("Удаление тренера с Id: {Id}",id);
-        var trainer = await trainerRepository.Get(id);
+        logger.LogInformation("Удаление тренера с Id: {Id}", id);
+        var trainer = await trainerRepository.GetAsync(id);
         if (trainer is null)
         {
-            logger.LogWarning("Тренер c Id: {Id} не найден",id);
-            return false;
+            logger.LogWarning("Тренер с Id: {Id} не найден", id);
+            return DeleteResult.NotFound;
         }
-        var hasPersonalTrainingSessions = await sessionRepository.HasSessionsForTrainer(id);
+        var hasPersonalTrainingSessions = await sessionRepository.HasSessionsForTrainerAsync(id);
         if (hasPersonalTrainingSessions)
         {
-            logger.LogWarning(
-                "Тренер с Id: {Id} не может быть удален, у него есть персональные тренировки",
-                id);
-            return false;
+            logger.LogWarning("Тренер с Id: {Id} не может быть удалён, у него есть персональные тренировки", id);
+            return DeleteResult.Conflict;
         }
-        var result = await trainerRepository.Delete(id);
-        if (result)
-        {
-            logger.LogInformation("Тренер с Id: {Id} удалён",id);
-        }
-        return result;
+        await trainerRepository.DeleteAsync(trainer);
+        logger.LogInformation("Тренер с Id: {Id} удалён", id);
+        return DeleteResult.Success;
     }
     /// <inheritdoc/>
-    public async Task<IList<PersonalTrainingSessionDto>> GetPersonalTrainingSessions(int id)
+    public async Task<IList<PersonalTrainingSessionDto>> GetPersonalTrainingSessionsAsync(int id)
     {
         logger.LogInformation("Получение персональных тренировок тренера с Id: {Id}",id);
-        var trainer = await trainerRepository.Get(id);
+        var trainer = await trainerRepository.GetAsync(id);
         if (trainer is null)
         {
             logger.LogWarning("Тренер c Id: {Id} не найден",id);
             throw new KeyNotFoundException($"Тренер с Id: {id} не найден");
         }
-        var result = (await sessionRepository.GetByTrainer(id))
+        var result = (await sessionRepository.GetByTrainerAsync(id))
             .Select(p =>new PersonalTrainingSessionDto
             (
                 p.Id,

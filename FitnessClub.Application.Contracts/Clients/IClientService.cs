@@ -14,5 +14,5 @@ public interface IClientService:
     /// <summary>
     /// Получает персональные тренировки клиента
     /// </summary>
-    Task<IList<PersonalTrainingSessionDto>> GetPersonalTrainingSessions(int id);
+    public Task<IList<PersonalTrainingSessionDto>> GetPersonalTrainingSessionsAsync(int id);
 }

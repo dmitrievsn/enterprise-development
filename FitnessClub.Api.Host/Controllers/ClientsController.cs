@@ -22,12 +22,12 @@ public class ClientsController(
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-    public async Task<ActionResult<IList<PersonalTrainingSessionDto>>> GetPersonalTrainingSessions(int id)
+    public async Task<ActionResult<IList<PersonalTrainingSessionDto>>> GetPersonalTrainingSessionsAsync(int id)
     {
         try
         {
             logger.LogInformation("Получение тренировок клиента с Id {Id}",id);
-            var result = await service.GetPersonalTrainingSessions(id);
+            var result = await service.GetPersonalTrainingSessionsAsync(id);
             return Ok(result);
         }
         catch (KeyNotFoundException exception)

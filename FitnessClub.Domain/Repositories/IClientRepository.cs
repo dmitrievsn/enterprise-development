@@ -10,5 +10,5 @@ public interface IClientRepository : IRepository<Client, int>
     /// <summary>
     /// Получает клиентов с просроченными абонементами
     /// </summary>
-    Task<IReadOnlyList<Client>> GetExpiredSubscriptions(DateOnly today);
+    public Task<IReadOnlyList<Client>> GetExpiredSubscriptionsAsync(DateOnly today);
 }

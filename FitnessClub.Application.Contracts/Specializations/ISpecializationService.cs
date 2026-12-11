@@ -14,5 +14,5 @@ public interface ISpecializationService:
     /// <summary>
     /// Получает тренеров выбранной специализации
     /// </summary>
-    Task<IList<TrainerDto>> GetTrainers(int id);
+    public Task<IList<TrainerDto>> GetTrainersAsync(int id);
 }

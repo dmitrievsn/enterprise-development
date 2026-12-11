@@ -11,6 +11,13 @@ var database = sql.AddDatabase("fitnessclub");
 var nats = builder.AddNats("nats")
     .WithJetStream();
 
+builder.AddContainer("nui", "ghcr.io/nats-nui/nui", "latest")
+    .WithHttpEndpoint(targetPort: 31311)
+    .WithArgs(
+        "--proto-schemas-path=/tmp/protoschemas",
+        "--cddl-schemas-path=/tmp/cddlschemas")
+    .WaitFor(nats);
+
 if (builder.Configuration.GetValue("UseVolumes", true))
 {
     sql.WithDataVolume();
@@ -22,7 +29,7 @@ builder.AddProject<Projects.FitnessClub_Api_Host>("fitnessclub-api-host")
     .WithReference(nats)
     .WaitFor(database)
     .WaitFor(nats)
-    .WithEnvironment("DisableHttpsRedirection",builder.Configuration.GetValue("DisableHttpsRedirection", false).ToString())
+    .WithEnvironment("DisableHttpsRedirection", builder.Configuration["DisableHttpsRedirection"] ?? "false")
     .WithHttpHealthCheck("/health", endpointName: "http");
 
 if (builder.Configuration.GetValue("StartGenerator", true))

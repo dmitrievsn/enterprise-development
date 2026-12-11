@@ -21,12 +21,12 @@ public class AnalyticsController(
     [HttpGet("experienced-trainers")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-    public async Task<ActionResult<IList<TrainerDto>>> GetTrainersWithFiveOrMoreYearsOfExperience()
+    public async Task<ActionResult<IList<TrainerDto>>> GetTrainersWithFiveOrMoreYearsOfExperienceAsync()
     {
         try
         {
             logger.LogInformation("Получение тренеров со стажем не менее 5 лет");
-            var result = await service.GetTrainersWithFiveOrMoreYearsOfExperience();
+            var result = await service.GetTrainersWithFiveOrMoreYearsOfExperienceAsync();
             logger.LogInformation("Получено тренеров со стажем не менее 5 лет: {Count}",result.Count);
             return Ok(result);
         }
@@ -43,14 +43,14 @@ public class AnalyticsController(
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-    public async Task<ActionResult<bool>> CheckHallAvailability(
+    public async Task<ActionResult<bool>> CheckHallAvailabilityAsync(
         [FromQuery] string hallName,
         [FromQuery] DateTime checkTime)
     {
         try
         {
             logger.LogInformation("Проверка, является ли зал {HallName} доступным для записи в {CheckTime}",hallName,checkTime);
-            var result = await service.CheckHallAvailability(hallName,checkTime);
+            var result = await service.CheckHallAvailabilityAsync(hallName,checkTime);
             logger.LogInformation("Доступность зала {HallName} на {CheckTime}: {IsAvailable}",hallName,checkTime,result);
             return Ok(result);
         }
@@ -71,12 +71,12 @@ public class AnalyticsController(
     [HttpGet("expired-subscriptions")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-    public async Task<ActionResult<IList<ClientDto>>> GetClientsWithExpiredSubscription()
+    public async Task<ActionResult<IList<ClientDto>>> GetClientsWithExpiredSubscriptionAsync()
     {
         try
         {
             logger.LogInformation("Получение клиентов с просроченным абонементом");
-            var result = await service.GetClientsWithExpiredSubscription();
+            var result = await service.GetClientsWithExpiredSubscriptionAsync();
             logger.LogInformation("Получено клиентов с просроченным абонементом: {Count}",result.Count);
             return Ok(result);
         }
@@ -93,7 +93,7 @@ public class AnalyticsController(
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-    public async Task<ActionResult<IList<PersonalTrainingSessionDto>>> GetSessionsForCurrentMonthInSelectedHall(
+    public async Task<ActionResult<IList<PersonalTrainingSessionDto>>> GetSessionsForCurrentMonthInSelectedHallAsync(
         [FromQuery] string hallName)
     {
         if (string.IsNullOrWhiteSpace(hallName))
@@ -101,7 +101,7 @@ public class AnalyticsController(
         try
         {
             logger.LogInformation("Получение информации о занятиях за текущий месяц, проходящих в зале {HallName}",hallName);
-            var result = await service.GetSessionsForCurrentMonthInSelectedHall(hallName);
+            var result = await service.GetSessionsForCurrentMonthInSelectedHallAsync(hallName);
             logger.LogInformation("Получено занятий за текущий месяц в зале {HallName}: {Count}",hallName,result.Count);
             return Ok(result);
         }
@@ -117,12 +117,12 @@ public class AnalyticsController(
     [HttpGet("top-trainers")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-    public async Task<ActionResult<IList<TrainerDto>>> GetTopFivePopularTrainers()
+    public async Task<ActionResult<IList<TrainerDto>>> GetTopFivePopularTrainersAsync()
     {
         try
         {
             logger.LogInformation("Получение топ 5 наиболее популярных тренеров");
-            var result = await service.GetTopFivePopularTrainers();
+            var result = await service.GetTopFivePopularTrainersAsync();
             logger.LogInformation("Получено популярных тренеров: {Count}",result.Count);
             return Ok(result);
         }

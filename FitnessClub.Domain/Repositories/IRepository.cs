@@ -10,21 +10,21 @@ public interface IRepository<TEntity, TKey>
     /// <summary>
     /// Получает сущность по идентификатору
     /// </summary>
-    Task<TEntity?> Get(TKey id);
+    public Task<TEntity?> GetAsync(TKey id);
     /// <summary>
     /// Получает все сущности
     /// </summary>
-    Task<IReadOnlyList<TEntity>> GetAll();
+    public Task<IReadOnlyList<TEntity>> GetAllAsync();
     /// <summary>
     /// Добавляет сущность
     /// </summary>
-    Task Add(TEntity entity);
+    public Task AddAsync(TEntity entity);
     /// <summary>
     /// Обновляет сущность
     /// </summary>
-    Task Update(TEntity entity);
+    public Task UpdateAsync(TEntity entity);
     /// <summary>
-    /// Удаляет сущность по идентификатору
+    /// Удаляет сущность
     /// </summary>
-    Task<bool> Delete(TKey id);
+    public Task DeleteAsync(TEntity entity);
 }

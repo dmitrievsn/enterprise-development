@@ -56,7 +56,6 @@ public class FitnessClubDbContext(DbContextOptions<FitnessClubDbContext> options
                 .HasForeignKey("SpecializationId")
                 .IsRequired()
                 .OnDelete(DeleteBehavior.Restrict);
-            entity.Navigation(trainer => trainer.Specialization).AutoInclude();
         });
         modelBuilder.Entity<PersonalTrainingSession>(entity =>
         {
@@ -73,8 +72,6 @@ public class FitnessClubDbContext(DbContextOptions<FitnessClubDbContext> options
                 .HasForeignKey("TrainerId")
                 .IsRequired()
                 .OnDelete(DeleteBehavior.Restrict);
-            entity.Navigation(session => session.Client).AutoInclude();
-            entity.Navigation(session => session.Trainer).AutoInclude();
         });
     }
 }

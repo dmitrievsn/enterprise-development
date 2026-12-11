@@ -12,21 +12,21 @@ public interface IAnalyticsService
     /// <summary>
     /// Получает информацию о всех тренерах, стаж работы которых не менее 5 лет
     /// </summary>
-    Task<IList<TrainerDto>> GetTrainersWithFiveOrMoreYearsOfExperience();
+    public Task<IList<TrainerDto>> GetTrainersWithFiveOrMoreYearsOfExperienceAsync();
     /// <summary>
     /// Проверяет, является ли зал доступным для записи в данный момент
     /// </summary>
-    Task<bool> CheckHallAvailability(string hallName, DateTime checkTime);
+    public Task<bool> CheckHallAvailabilityAsync(string hallName, DateTime checkTime);
     /// <summary>
     /// Выводит информацию о клиентах, у которых просрочен абонемент, упорядочена по ФИО
     /// </summary>
-    Task<IList<ClientDto>> GetClientsWithExpiredSubscription();
+    public Task<IList<ClientDto>> GetClientsWithExpiredSubscriptionAsync();
     /// <summary>
     /// Выводит информацию о занятиях за текущий месяц, проходящих в выбранном зале
     /// </summary>
-    Task<IList<PersonalTrainingSessionDto>> GetSessionsForCurrentMonthInSelectedHall(string hallName);
+    public Task<IList<PersonalTrainingSessionDto>> GetSessionsForCurrentMonthInSelectedHallAsync(string hallName);
     /// <summary>
     /// Выводит топ 5 наиболее популярных тренеров
     /// </summary>
-    Task<IList<TrainerDto>> GetTopFivePopularTrainers();
+    public Task<IList<TrainerDto>> GetTopFivePopularTrainersAsync();
 }

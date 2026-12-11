@@ -2,7 +2,7 @@ using FitnessClub.Domain.Data;
 using FitnessClub.Domain.Entities;
 using FitnessClub.Domain.Repositories;
 
-namespace FitnessClub.Infrastructure.Repositories;
+namespace FitnessClub.Infrastructure.InMemory.Repositories;
 
 /// <summary>
 /// In-memory репозиторий тренеров
@@ -10,17 +10,17 @@ namespace FitnessClub.Infrastructure.Repositories;
 public class TrainerRepository: ITrainerRepository
 {
     /// <inheritdoc/>
-    public Task<Trainer?> Get(int id)
+    public Task<Trainer?> GetAsync(int id)
     {
         return Task.FromResult(FitnessClubData.Trainers.FirstOrDefault(trainer => trainer.Id == id));
     }
     /// <inheritdoc/>
-    public Task<IReadOnlyList<Trainer>> GetAll()
+    public Task<IReadOnlyList<Trainer>> GetAllAsync()
     {
         return Task.FromResult<IReadOnlyList<Trainer>>(FitnessClubData.Trainers);
     }
     /// <inheritdoc/>
-    public Task Add(Trainer entity)
+    public Task AddAsync(Trainer entity)
     {
         var trainers = FitnessClubData.Trainers;
         entity.Id = trainers.Count == 0?1:trainers.Max(x => x.Id) + 1;
@@ -28,7 +28,7 @@ public class TrainerRepository: ITrainerRepository
         return Task.CompletedTask;
     }
     /// <inheritdoc/>
-    public Task Update(Trainer entity)
+    public Task UpdateAsync(Trainer entity)
     {
         var trainers = FitnessClubData.Trainers;
         var index = trainers.FindIndex(trainer => trainer.Id == entity.Id);
@@ -40,33 +40,29 @@ public class TrainerRepository: ITrainerRepository
         return Task.CompletedTask;
     }
     /// <inheritdoc/>
-    public async Task<bool> Delete(int id)
+    public Task DeleteAsync(Trainer entity)
     {
-        var trainer = await Get(id);
-        if (trainer is null)
-        {
-            return false;
-        }
-        return FitnessClubData.Trainers.Remove(trainer);
+        FitnessClubData.Trainers.Remove(entity);
+        return Task.CompletedTask;
     }
     /// <inheritdoc/>
-    public async Task<bool> HasTrainersForSpecialization(int specializationId)
+    public async Task<bool> HasTrainersForSpecializationAsync(int specializationId)
     {
-        return (await GetAll()).Any(t => t.Specialization.Id == specializationId);
+        return (await GetAllAsync()).Any(t => t.Specialization.Id == specializationId);
     }
     /// <inheritdoc/>
-    public async Task<IReadOnlyList<Trainer>> GetBySpecialization(int specializationId)
+    public async Task<IReadOnlyList<Trainer>> GetBySpecializationAsync(int specializationId)
     {
-        return (await GetAll()).Where(t => t.Specialization.Id == specializationId).ToList();
+        return (await GetAllAsync()).Where(t => t.Specialization.Id == specializationId).ToList();
     }
     /// <inheritdoc/>
-    public async Task<IReadOnlyList<Trainer>> GetWithMinExperience(int minYears)
+    public async Task<IReadOnlyList<Trainer>> GetWithMinExperienceAsync(int minYears)
     {
-        return (await GetAll()).Where(t => t.WorkYears >= minYears).ToList();
+        return (await GetAllAsync()).Where(t => t.WorkYears >= minYears).ToList();
     }
     /// <inheritdoc/>
-    public async Task<IReadOnlyList<Trainer>> GetByIds(IReadOnlyCollection<int> ids)
+    public async Task<IReadOnlyList<Trainer>> GetByIdsAsync(IReadOnlyCollection<int> ids)
     {
-        return (await GetAll()).Where(t => ids.Contains(t.Id)).ToList();
+        return (await GetAllAsync()).Where(t => ids.Contains(t.Id)).ToList();
     }
 }

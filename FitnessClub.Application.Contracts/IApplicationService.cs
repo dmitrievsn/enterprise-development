@@ -11,21 +11,21 @@ public interface IApplicationService<TDto, TCreateUpdateDto, TKey>
     /// <summary>
     /// Создаёт новый элемент
     /// </summary>
-    Task<TDto> Create(TCreateUpdateDto dto);
+    public Task<TDto> CreateAsync(TCreateUpdateDto dto);
     /// <summary>
     /// Получает элемент по идентификатору
     /// </summary>
-    Task<TDto?> Get(TKey id);
+    public Task<TDto?> GetAsync(TKey id);
     /// <summary>
     /// Получает все элементы
     /// </summary>
-    Task<IList<TDto>> GetAll();
+    public Task<IList<TDto>> GetAllAsync();
     /// <summary>
     /// Обновляет элемент по идентификатору
     /// </summary>
-    Task<TDto> Update(TCreateUpdateDto dto, TKey id);
+    public Task<TDto> UpdateAsync(TCreateUpdateDto dto, TKey id);
     /// <summary>
     /// Удаляет элемент по идентификатору
     /// </summary>
-    Task<bool> Delete(TKey id);
+    public Task<DeleteResult> DeleteAsync(TKey id);
 }

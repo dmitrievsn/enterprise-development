@@ -10,84 +10,71 @@ namespace FitnessClub.Infrastructure.Ef.Repositories;
 public class PersonalTrainingSessionEfRepository(FitnessClubDbContext context): IPersonalTrainingSessionRepository
 {
     /// <inheritdoc/>
-    public async Task<PersonalTrainingSession?> Get(int id)
+    public async Task<PersonalTrainingSession?> GetAsync(int id)
     {
-        return await context.PersonalTrainingSessions.FirstOrDefaultAsync(session => session.Id == id);
+        return await context.PersonalTrainingSessions.Include(s => s.Client).Include(s => s.Trainer).FirstOrDefaultAsync(session => session.Id == id);
     }
     /// <inheritdoc/>
-    public async Task<IReadOnlyList<PersonalTrainingSession>> GetAll()
+    public async Task<IReadOnlyList<PersonalTrainingSession>> GetAllAsync()
     {
-        return await context.PersonalTrainingSessions.ToListAsync();
+        return await context.PersonalTrainingSessions.Include(s => s.Client).Include(s => s.Trainer).ToListAsync();
     }
     /// <inheritdoc/>
-    public async Task Add(PersonalTrainingSession entity)
+    public async Task AddAsync(PersonalTrainingSession entity)
     {
-        var client = await context.Clients.FindAsync(entity.Client.Id)?? throw new ArgumentException("Клиент не найден");
-        var trainer = await context.Trainers.FindAsync(entity.Trainer.Id)?? throw new ArgumentException("Тренер не найден");
-        entity.Client = client;
-        entity.Trainer = trainer;
         context.PersonalTrainingSessions.Add(entity);
         await context.SaveChangesAsync();
     }
     /// <inheritdoc/>
-    public async Task Update(PersonalTrainingSession entity)
+    public async Task UpdateAsync(PersonalTrainingSession entity)
     {
-        var session = await context.PersonalTrainingSessions.FirstOrDefaultAsync(s => s.Id == entity.Id)?? throw new ArgumentException("Тренировка не найдена");
-        var client = await context.Clients.FindAsync(entity.Client.Id)?? throw new ArgumentException("Клиент не найден");
-        var trainer = await context.Trainers.FindAsync(entity.Trainer.Id)?? throw new ArgumentException("Тренер не найден");
-        context.Entry(session).CurrentValues.SetValues(entity);
-        session.Client = client;
-        session.Trainer = trainer;
         await context.SaveChangesAsync();
     }
     /// <inheritdoc/>
-    public async Task<bool> Delete(int id)
+    public async Task DeleteAsync(PersonalTrainingSession entity)
     {
-        var session = await context.PersonalTrainingSessions.FindAsync(id);
-        if (session is null) return false;
-        context.PersonalTrainingSessions.Remove(session);
+        context.PersonalTrainingSessions.Remove(entity);
         await context.SaveChangesAsync();
-        return true;
     }
     /// <inheritdoc/>
-    public Task<bool> HasSessionsForClient(int clientId)
+    public Task<bool> HasSessionsForClientAsync(int clientId)
     {
         return context.PersonalTrainingSessions.AnyAsync(s => s.Client.Id == clientId);
     }
     /// <inheritdoc/>
-    public Task<bool> HasSessionsForTrainer(int trainerId)
+    public Task<bool> HasSessionsForTrainerAsync(int trainerId)
     {
         return context.PersonalTrainingSessions.AnyAsync(s => s.Trainer.Id == trainerId);
     }
     /// <inheritdoc/>
-    public async Task<IReadOnlyList<PersonalTrainingSession>> GetByClient(int clientId)
+    public async Task<IReadOnlyList<PersonalTrainingSession>> GetByClientAsync(int clientId)
     {
-        return await context.PersonalTrainingSessions.AsNoTracking().Where(s => s.Client.Id == clientId).ToListAsync();
+        return await context.PersonalTrainingSessions.AsNoTracking().Include(s => s.Client).Include(s => s.Trainer).Where(s => s.Client.Id == clientId).ToListAsync();
     }
     /// <inheritdoc/>
-    public async Task<IReadOnlyList<PersonalTrainingSession>> GetByTrainer(int trainerId)
+    public async Task<IReadOnlyList<PersonalTrainingSession>> GetByTrainerAsync(int trainerId)
     {
-        return await context.PersonalTrainingSessions.AsNoTracking().Where(s => s.Trainer.Id == trainerId).ToListAsync();
+        return await context.PersonalTrainingSessions.AsNoTracking().Include(s => s.Client).Include(s => s.Trainer).Where(s => s.Trainer.Id == trainerId).ToListAsync();
     }
     /// <inheritdoc/>
-    public Task<bool> HallExists(string hallName)
+    public Task<bool> HallExistsAsync(string hallName)
     {
         return context.PersonalTrainingSessions.AnyAsync(s => s.HallName == hallName);
     }
     /// <inheritdoc/>
-    public Task<bool> HasSessionInHall(string hallName, DateTime checkTime)
+    public Task<bool> HasSessionInHallAsync(string hallName, DateTime checkTime)
     {
         return context.PersonalTrainingSessions.AnyAsync(s => s.HallName == hallName && s.TrainDay == checkTime);
     }
     /// <inheritdoc/>
-    public async Task<IReadOnlyList<PersonalTrainingSession>> GetByHallAndPeriod(string hallName, DateTime start, DateTime end)
+    public async Task<IReadOnlyList<PersonalTrainingSession>> GetByHallAndPeriodAsync(string hallName, DateTime start, DateTime end)
     {
-        return await context.PersonalTrainingSessions.AsNoTracking()
+        return await context.PersonalTrainingSessions.AsNoTracking().Include(s => s.Client).Include(s => s.Trainer)
             .Where(s => s.HallName == hallName && s.TrainDay >= start && s.TrainDay < end)
             .ToListAsync();
     }
     /// <inheritdoc/>
-    public async Task<IReadOnlyList<int>> GetTopFiveTrainerIds()
+    public async Task<IReadOnlyList<int>> GetTopFiveTrainerIdsAsync()
     {
         return await context.PersonalTrainingSessions
             .GroupBy(s => s.Trainer.Id)

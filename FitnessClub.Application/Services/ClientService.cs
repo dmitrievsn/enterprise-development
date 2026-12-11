@@ -1,3 +1,4 @@
+using FitnessClub.Application.Contracts;
 using FitnessClub.Application.Contracts.Clients;
 using FitnessClub.Application.Contracts.PersonalTrainingSessions;
 using FitnessClub.Domain.Repositories;
@@ -16,7 +17,7 @@ public class ClientService(
     IClientService
 {
     /// <inheritdoc/>
-    public async Task<ClientDto> Create(ClientCreateUpdateDto dto)
+    public async Task<ClientDto> CreateAsync(ClientCreateUpdateDto dto)
     {
         logger.LogInformation("Создание клиента");
         if (dto.StartSub >= dto.EndSub)
@@ -36,7 +37,7 @@ public class ClientService(
             StartSub = dto.StartSub,
             EndSub = dto.EndSub
         };
-        await clientRepository.Add(client);
+        await clientRepository.AddAsync(client);
         var result = new ClientDto(
             client.Id,
             client.PassportNumber,
@@ -53,10 +54,10 @@ public class ClientService(
         return result;
     }
     /// <inheritdoc/>
-    public async Task<ClientDto?> Get(int id)
+    public async Task<ClientDto?> GetAsync(int id)
     {
         logger.LogInformation("Получение клиента c Id: {Id}",id);
-        var client = await clientRepository.Get(id);
+        var client = await clientRepository.GetAsync(id);
         if (client is null)
         {
             logger.LogWarning("Клиент c Id: {Id} не найден",id);
@@ -78,10 +79,10 @@ public class ClientService(
         return result;
     }
     /// <inheritdoc/>
-    public async Task<IList<ClientDto>> GetAll()
+    public async Task<IList<ClientDto>> GetAllAsync()
     {
         logger.LogInformation("Получение списка клиентов");
-        var clients = await clientRepository.GetAll();
+        var clients = await clientRepository.GetAllAsync();
         var result = clients.Select(client=>new ClientDto
             (
                 client.Id,
@@ -99,10 +100,10 @@ public class ClientService(
         return result;
     }
     /// <inheritdoc/>
-    public async Task<ClientDto> Update(ClientCreateUpdateDto dto, int id)
+    public async Task<ClientDto> UpdateAsync(ClientCreateUpdateDto dto, int id)
     {
         logger.LogInformation("Обновление клиента с Id: {Id}",id);
-        var client = await clientRepository.Get(id);
+        var client = await clientRepository.GetAsync(id);
         if (client is null)
         {
             logger.LogWarning("Клиент c Id: {Id} не найден",id);
@@ -121,7 +122,7 @@ public class ClientService(
         client.PhoneNumber = dto.PhoneNumber;
         client.StartSub = dto.StartSub;
         client.EndSub = dto.EndSub;
-        await clientRepository.Update(client);
+        await clientRepository.UpdateAsync(client);
         var result = new ClientDto
         (
             client.Id,
@@ -138,40 +139,36 @@ public class ClientService(
         return result;
     }
     /// <inheritdoc/>
-    public async Task<bool> Delete(int id)
+    public async Task<DeleteResult> DeleteAsync(int id)
     {
-        logger.LogInformation("Удаление клиента с Id: {Id}",id);
-        var client = await clientRepository.Get(id);
+        logger.LogInformation("Удаление клиента с Id: {Id}", id);
+        var client = await clientRepository.GetAsync(id);
         if (client is null)
         {
-            logger.LogWarning("Клиент c Id: {Id} не найден",id);
-            return false;
+            logger.LogWarning("Клиент с Id: {Id} не найден", id);
+            return DeleteResult.NotFound;
         }
-        var hasPersonalTrainingSessions = await sessionRepository.HasSessionsForClient(id);
+        var hasPersonalTrainingSessions = await sessionRepository.HasSessionsForClientAsync(id);
         if (hasPersonalTrainingSessions)
         {
-            logger.LogWarning(
-                "Клиент с Id: {Id} не может быть удален, у него есть персональные тренировки",id);
-            return false;
+            logger.LogWarning("Клиент с Id: {Id} не может быть удалён, у него есть персональные тренировки", id);
+            return DeleteResult.Conflict;
         }
-        var result = await clientRepository.Delete(id);
-        if (result)
-        {
-            logger.LogInformation("Клиент с Id: {Id} удалён",id);
-        }
-        return result;
+        await clientRepository.DeleteAsync(client);
+        logger.LogInformation("Клиент с Id: {Id} удалён", id);
+        return DeleteResult.Success;
     }
     /// <inheritdoc/>
-    public async Task<IList<PersonalTrainingSessionDto>> GetPersonalTrainingSessions(int id)
+    public async Task<IList<PersonalTrainingSessionDto>> GetPersonalTrainingSessionsAsync(int id)
     {
         logger.LogInformation("Получение персональных тренировок клиента с Id: {Id}",id);
-        var client = await clientRepository.Get(id);
+        var client = await clientRepository.GetAsync(id);
         if (client is null)
         {
             logger.LogWarning("Клиент c Id: {Id} не найден",id);
             throw new KeyNotFoundException($"Клиент с Id: {id} не найден");
         }
-        var result = (await sessionRepository.GetByClient(id))
+        var result = (await sessionRepository.GetByClientAsync(id))
             .Select(p =>new PersonalTrainingSessionDto
             (
                 p.Id,

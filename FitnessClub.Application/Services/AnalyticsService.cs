@@ -18,10 +18,10 @@ public class AnalyticsService(
     ILogger<AnalyticsService> logger): IAnalyticsService
 {
     /// <inheritdoc/>
-    public async Task<IList<TrainerDto>> GetTrainersWithFiveOrMoreYearsOfExperience()
+    public async Task<IList<TrainerDto>> GetTrainersWithFiveOrMoreYearsOfExperienceAsync()
     {
         logger.LogInformation("Получение тренеров со стажем не менее 5 лет");
-        var trainers = await trainerRepository.GetWithMinExperience(5);
+        var trainers = await trainerRepository.GetWithMinExperienceAsync(5);
         var result = trainers.Select(trainer=>new TrainerDto
             (
                 trainer.Id,
@@ -38,19 +38,19 @@ public class AnalyticsService(
         return result;
     }
     /// <inheritdoc/>
-    public async Task<bool> CheckHallAvailability(string hallName, DateTime checkTime)
+    public async Task<bool> CheckHallAvailabilityAsync(string hallName, DateTime checkTime)
     {
         logger.LogInformation(
             "Проверка, является ли зал {hallName} доступным для записи в {checkTime}",
             hallName,
             checkTime);
-        var hallExists = await sessionRepository.HallExists(hallName);
+        var hallExists = await sessionRepository.HallExistsAsync(hallName);
         if (!hallExists)
         {
             logger.LogWarning("Зал {HallName} не существует",hallName);
             throw new ArgumentException($"Зал {hallName} не существует");
         }
-        var isAvailable = !await sessionRepository.HasSessionInHall(hallName, checkTime);
+        var isAvailable = !await sessionRepository.HasSessionInHallAsync(hallName, checkTime);
         logger.LogInformation(
             "Доступность зала {HallName} на {CheckTime}: {IsAvailable}",
             hallName,
@@ -59,11 +59,11 @@ public class AnalyticsService(
         return isAvailable;
     }
     /// <inheritdoc/>
-    public async Task<IList<ClientDto>> GetClientsWithExpiredSubscription()
+    public async Task<IList<ClientDto>> GetClientsWithExpiredSubscriptionAsync()
     {
         logger.LogInformation("Получение клиентов с просроченным абонементом");
         var today = DateOnly.FromDateTime(DateTime.Today);
-        var clients = await clientRepository.GetExpiredSubscriptions(today);
+        var clients = await clientRepository.GetExpiredSubscriptionsAsync(today);
         var result = clients
             .Select(client => new ClientDto
             (
@@ -82,13 +82,13 @@ public class AnalyticsService(
         return result;
     }
     /// <inheritdoc/>
-    public async Task<IList<PersonalTrainingSessionDto>> GetSessionsForCurrentMonthInSelectedHall(string hallName)
+    public async Task<IList<PersonalTrainingSessionDto>> GetSessionsForCurrentMonthInSelectedHallAsync(string hallName)
     {
         logger.LogInformation("Получение информации о занятиях за текущий месяц, проходящих в зале {hallName}",hallName);
         var today = DateTime.Today;
         var monthStart = new DateTime(today.Year, today.Month, 1);
         var nextMonth = monthStart.AddMonths(1);
-        var sessions = await sessionRepository.GetByHallAndPeriod(hallName, monthStart, nextMonth);
+        var sessions = await sessionRepository.GetByHallAndPeriodAsync(hallName, monthStart, nextMonth);
         var result = sessions.Select(p =>new PersonalTrainingSessionDto
             (
                 p.Id,
@@ -103,11 +103,11 @@ public class AnalyticsService(
         return result;
     }
     /// <inheritdoc/>
-    public async Task<IList<TrainerDto>> GetTopFivePopularTrainers()
+    public async Task<IList<TrainerDto>> GetTopFivePopularTrainersAsync()
     {
         logger.LogInformation("Получение топ 5 наиболее популярных тренеров");
-        var trainerIds = await sessionRepository.GetTopFiveTrainerIds();
-        var allTrainers = await trainerRepository.GetByIds(trainerIds);
+        var trainerIds = await sessionRepository.GetTopFiveTrainerIdsAsync();
+        var allTrainers = await trainerRepository.GetByIdsAsync(trainerIds);
         var trainers = trainerIds
             .Select(id => allTrainers
                 .First(trainer => trainer.Id == id))

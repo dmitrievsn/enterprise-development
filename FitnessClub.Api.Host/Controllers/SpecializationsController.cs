@@ -22,12 +22,12 @@ public class SpecializationsController(
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-    public async Task<ActionResult<IList<TrainerDto>>> GetTrainers(int id)
+    public async Task<ActionResult<IList<TrainerDto>>> GetTrainersAsync(int id)
     {
         try
         {
             logger.LogInformation("Получение тренеров специализации с Id {Id}",id);
-            var result = await service.GetTrainers(id);
+            var result = await service.GetTrainersAsync(id);
             return Ok(result);
         }
         catch (KeyNotFoundException exception)

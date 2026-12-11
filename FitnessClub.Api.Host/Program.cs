@@ -10,7 +10,7 @@ using FitnessClub.Infrastructure.Ef.Repositories;
 using FitnessClub.Infrastructure.Ef;
 using Scalar.AspNetCore;
 using Microsoft.EntityFrameworkCore;
-using FitnessClub.Api.Host.Messaging;
+using FitnessClub.Infrastructure.Nats;
 
 var builder = WebApplication.CreateBuilder(args);
 

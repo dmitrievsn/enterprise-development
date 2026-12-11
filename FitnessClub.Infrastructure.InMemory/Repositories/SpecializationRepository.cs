@@ -2,7 +2,7 @@ using FitnessClub.Domain.Data;
 using FitnessClub.Domain.Entities;
 using FitnessClub.Domain.Repositories;
 
-namespace FitnessClub.Infrastructure.Repositories;
+namespace FitnessClub.Infrastructure.InMemory.Repositories;
 
 /// <summary>
 /// In-memory репозиторий специализаций
@@ -10,17 +10,17 @@ namespace FitnessClub.Infrastructure.Repositories;
 public class SpecializationRepository: IRepository<Specialization, int>
 {
     /// <inheritdoc/>
-    public Task<Specialization?> Get(int id)
+    public Task<Specialization?> GetAsync(int id)
     {
         return Task.FromResult(FitnessClubData.Specializations.FirstOrDefault(specialization => specialization.Id == id));
     }
     /// <inheritdoc/>
-    public Task<IReadOnlyList<Specialization>> GetAll()
+    public Task<IReadOnlyList<Specialization>> GetAllAsync()
     {
         return Task.FromResult<IReadOnlyList<Specialization>>(FitnessClubData.Specializations);
     }
     /// <inheritdoc/>
-    public Task Add(Specialization entity)
+    public Task AddAsync(Specialization entity)
     {
         var specializations = FitnessClubData.Specializations;
         entity.Id = specializations.Count == 0?1:specializations.Max(x => x.Id) + 1;
@@ -28,7 +28,7 @@ public class SpecializationRepository: IRepository<Specialization, int>
         return Task.CompletedTask;
     }
     /// <inheritdoc/>
-    public Task Update(Specialization entity)
+    public Task UpdateAsync(Specialization entity)
     {
         var specializations = FitnessClubData.Specializations;
         var index = specializations.FindIndex(specialization => specialization.Id == entity.Id);
@@ -40,13 +40,9 @@ public class SpecializationRepository: IRepository<Specialization, int>
         return Task.CompletedTask;
     }
     /// <inheritdoc/>
-    public async Task<bool> Delete(int id)
+    public Task DeleteAsync(Specialization entity)
     {
-        var specialization = await Get(id);
-        if (specialization is null)
-        {
-            return false;
-        }
-        return FitnessClubData.Specializations.Remove(specialization);
+        FitnessClubData.Specializations.Remove(entity);
+        return Task.CompletedTask;
     }
 }

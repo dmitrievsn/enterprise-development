@@ -11,6 +11,8 @@
     <PackageReference Include="Aspire.Microsoft.EntityFrameworkCore.SqlServer" Version="13.6.4" />
     <PackageReference Include="Aspire.NATS.Net" Version="13.6.5" />
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.12" />
+    <!-- Исправление CVE-2026-128145 в транзитивных зависимостях SQL Server -->
+    <PackageReference Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
     <PackageReference Include="Scalar.AspNetCore" Version="2.18.0" />
   </ItemGroup>
 
@@ -19,6 +21,7 @@
     <ProjectReference Include="..\FitnessClub.Application.Contracts\FitnessClub.Application.Contracts.csproj" />
     <ProjectReference Include="..\FitnessClub.ServiceDefaults\FitnessClub.ServiceDefaults.csproj" />
     <ProjectReference Include="..\FitnessClub.Infrastructure.Ef\FitnessClub.Infrastructure.Ef.csproj" />
+    <ProjectReference Include="..\FitnessClub.Infrastructure.Nats\FitnessClub.Infrastructure.Nats.csproj" />
   </ItemGroup>
 
 </Project>
